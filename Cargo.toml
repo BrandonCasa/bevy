@@ -1,6 +1,6 @@
 [package]
 name = "bevy"
-version = "0.20.0"
+version = "0.20.1"
 edition = "2024"
 categories = ["game-engines", "graphics", "gui", "rendering"]
 description = "A refreshingly simple data-driven game engine and app framework"
@@ -44,6 +44,8 @@ members = [
   "errors",
 ]
 exclude = [
+  # The wgpu integration also builds independently of Bevy.
+  "crates/dlss_wgpu",
   # Integration tests are not part of the workspace
   "tests-integration",
 ]
@@ -607,6 +609,9 @@ area_light_luts = ["bevy_internal/area_light_luts"]
 # NVIDIA Deep Learning Super Sampling
 dlss = ["bevy_internal/dlss"]
 
+# Native Vulkan neural rendering using an application-supplied DLSS NR library.
+dlss_neural_rendering = ["bevy_internal/dlss_neural_rendering"]
+
 # Forcibly disable DLSS so that `cargo build --all-features` works without the DLSS SDK being installed. Not meant for users.
 force_disable_dlss = ["bevy_internal/force_disable_dlss"]
 
@@ -754,12 +759,12 @@ hotpatching = ["bevy_internal/hotpatching"]
 debug = ["bevy_internal/debug"]
 
 [dependencies]
-bevy_internal = { path = "crates/bevy_internal", version = "0.20.0", default-features = false }
+bevy_internal = { path = "crates/bevy_internal", version = "0.20.1", default-features = false }
 tracing = { version = "0.1", default-features = false, optional = true }
 
 # Wasm does not support dynamic linking.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-bevy_dylib = { path = "crates/bevy_dylib", version = "0.20.0", default-features = false, optional = true }
+bevy_dylib = { path = "crates/bevy_dylib", version = "0.20.1", default-features = false, optional = true }
 
 [dev-dependencies]
 rand = "0.10.0"
@@ -770,17 +775,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.140"
 bytemuck = "1"
 # The following explicit dependencies are needed for proc macros to work inside of examples as they are part of the bevy crate itself.
-bevy_animation = { path = "crates/bevy_animation", version = "0.20.0", default-features = false }
-bevy_asset = { path = "crates/bevy_asset", version = "0.20.0", default-features = false }
-bevy_ecs = { path = "crates/bevy_ecs", version = "0.20.0", default-features = false }
-bevy_extract = { path = "crates/bevy_extract", version = "0.20.0", default-features = false }
-bevy_gizmos = { path = "crates/bevy_gizmos", version = "0.20.0", default-features = false }
-bevy_image = { path = "crates/bevy_image", version = "0.20.0", default-features = false }
-bevy_reflect = { path = "crates/bevy_reflect", version = "0.20.0", default-features = false }
-bevy_render = { path = "crates/bevy_render", version = "0.20.0", default-features = false }
-bevy-settings = { path = "crates/bevy_settings", version = "0.20.0", default-features = false }
-bevy_state = { path = "crates/bevy_state", version = "0.20.0", default-features = false }
-bevy_scene = { path = "crates/bevy_scene", version = "0.20.0", default-features = false }
+bevy_animation = { path = "crates/bevy_animation", version = "0.20.1", default-features = false }
+bevy_asset = { path = "crates/bevy_asset", version = "0.20.1", default-features = false }
+bevy_ecs = { path = "crates/bevy_ecs", version = "0.20.1", default-features = false }
+bevy_extract = { path = "crates/bevy_extract", version = "0.20.1", default-features = false }
+bevy_gizmos = { path = "crates/bevy_gizmos", version = "0.20.1", default-features = false }
+bevy_image = { path = "crates/bevy_image", version = "0.20.1", default-features = false }
+bevy_reflect = { path = "crates/bevy_reflect", version = "0.20.1", default-features = false }
+bevy_render = { path = "crates/bevy_render", version = "0.20.1", default-features = false }
+bevy-settings = { path = "crates/bevy_settings", version = "0.20.1", default-features = false }
+bevy_state = { path = "crates/bevy_state", version = "0.20.1", default-features = false }
+bevy_scene = { path = "crates/bevy_scene", version = "0.20.1", default-features = false }
 # Needed to poll Task examples
 futures-lite = "2.0.1"
 futures-timer = { version = "3", features = ["wasm-bindgen", "gloo-timers"] }
@@ -5801,6 +5806,18 @@ name = "GPU Component Array Buffer"
 description = "Shows how to expose per-mesh-instance data to the GPU"
 category = "Shaders"
 wasm = true
+
+[[example]]
+name = "dlss_neural_rendering"
+path = "examples/3d/dlss_neural_rendering.rs"
+required-features = ["3d", "dlss_neural_rendering"]
+doc-scrape-examples = true
+
+[package.metadata.example.dlss_neural_rendering]
+name = "DLSS Neural Rendering"
+description = "Native Vulkan neural rendering with an application-supplied model and camera toggle"
+category = "3D Rendering"
+wasm = false
 
 [package.metadata.wgsl-analyzer]
 edition = "2026_pre"
